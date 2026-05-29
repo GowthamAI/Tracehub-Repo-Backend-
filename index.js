@@ -8,7 +8,7 @@ const port = process.env.PORT || 5000;
 
 // ─── Middleware ───────────────────────────────────────────────
 app.use(cors({
-  origin: 'tracehub-repo-frontend.vercel.app',
+  origin: '*',
   credentials: true
 }));
 app.use(express.json());
@@ -17,14 +17,14 @@ app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // ─── Routes ──────────────────────────────────────────────────
-app.use('/api/auth',          require('./routes/auth.routes'));
-app.use('/api/lost',          require('./routes/lost.routes'));
-app.use('/api/found',         require('./routes/found.routes'));
-app.use('/api/matches',       require('./routes/match.routes'));
-app.use('/api/claims',        require('./routes/claim.routes'));
+app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/api/lost', require('./routes/lost.routes'));
+app.use('/api/found', require('./routes/found.routes'));
+app.use('/api/matches', require('./routes/match.routes'));
+app.use('/api/claims', require('./routes/claim.routes'));
 app.use('/api/notifications', require('./routes/notification.routes'));
-app.use('/api/admin',         require('./routes/admin.routes'));
-app.use('/api/all',           require('./routes/all.routes'));
+app.use('/api/admin', require('./routes/admin.routes'));
+app.use('/api/all', require('./routes/all.routes'));
 
 // ─── Health Check ─────────────────────────────────────────────
 app.get('/', (req, res) => {
@@ -57,14 +57,14 @@ app.use((err, req, res, next) => {
 if (process.env.NODE_ENV !== 'production') {
   app.listen(port, () => {
     console.log(`🚀 Server running on port ${port}`);
-    
+
     // Start background job for cleaning up stale claims (runs every 12 hours)
     const { cleanupStaleClaims } = require('./controllers/claim.controller');
     setInterval(() => {
       console.log('Running background job: cleaning up stale claims...');
       cleanupStaleClaims();
     }, 12 * 60 * 60 * 1000); // 12 hours
-    
+
     // Run once immediately on startup
     cleanupStaleClaims();
   });
