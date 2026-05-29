@@ -54,16 +54,20 @@ app.use((err, req, res, next) => {
 });
 
 // ─── Start Server & Background Jobs ─────────────────────────────
-app.listen(port, () => {
-  console.log(`🚀 Server running on port ${port}`);
-  
-  // Start background job for cleaning up stale claims (runs every 12 hours)
-  const { cleanupStaleClaims } = require('./controllers/claim.controller');
-  setInterval(() => {
-    console.log('Running background job: cleaning up stale claims...');
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(port, () => {
+    console.log(`🚀 Server running on port ${port}`);
+    
+    // Start background job for cleaning up stale claims (runs every 12 hours)
+    const { cleanupStaleClaims } = require('./controllers/claim.controller');
+    setInterval(() => {
+      console.log('Running background job: cleaning up stale claims...');
+      cleanupStaleClaims();
+    }, 12 * 60 * 60 * 1000); // 12 hours
+    
+    // Run once immediately on startup
     cleanupStaleClaims();
-  }, 12 * 60 * 60 * 1000); // 12 hours
-  
-  // Run once immediately on startup
-  cleanupStaleClaims();
-});
+  });
+}
+
+module.exports = app;
